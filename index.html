@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Football News & Lineups</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-white font-sans">
+
+  <!-- Hero Section -->
+  <section class="relative h-[60vh] flex items-center justify-center text-center bg-cover bg-center"
+    style="background-image: url('https://images.unsplash.com/photo-1605687707589-4c4c5b6e0b08?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent"></div>
+    <div class="relative z-10">
+      <h1 class="text-4xl md:text-6xl font-extrabold">⚽ Latest Football News & Lineups</h1>
+      <p class="mt-4 text-lg md:text-xl">Stay updated with matches, scores & highlights</p>
+      <a href="#news">
+        <button class="mt-6 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-lg transition transform hover:scale-105">
+          Get Latest News
+        </button>
+      </a>
+    </div>
+  </section>
+
+  <!-- Search Bar -->
+  <div class="flex justify-center my-6">
+    <input id="searchBox" type="text" placeholder="🔍 Search matches or news..."
+      class="w-3/4 md:w-1/2 px-4 py-2 rounded-lg border-2 border-blue-500 bg-black text-white focus:outline-none focus:ring-2 focus:ring-blue-400 transition"/>
+  </div>
+
+  <!-- Live Scores -->
+  <section id="liveScores" class="px-6 py-10">
+    <h2 class="text-2xl font-bold border-b border-gray-700 pb-2 mb-6">📡 Live Scores</h2>
+    <div id="scoresContainer" class="grid md:grid-cols-2 gap-6"></div>
+  </section>
+
+  <!-- News Section -->
+  <section id="news" class="px-6 py-10 bg-gray-900">
+    <h2 class="text-2xl font-bold border-b border-gray-700 pb-2 mb-6">📰 Latest Football News</h2>
+    <div id="newsContainer" class="grid md:grid-cols-3 gap-6">Loading news...</div>
+  </section>
+
+  <!-- Fixtures Section -->
+  <section id="fixtures" class="px-6 py-10">
+    <h2 class="text-2xl font-bold border-b border-gray-700 pb-2 mb-6">🏟 Upcoming Matches</h2>
+    <div id="fixturesContainer" class="grid md:grid-cols-3 gap-6">
+      <div class="bg-gray-800 p-4 rounded-xl shadow hover:scale-105 transition flex items-center gap-4">
+        <img src="https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg" class="w-12 h-12"/>
+        <p>Real Madrid vs Barcelona — 14 Sep 2025</p>
+      </div>
+      <div class="bg-gray-800 p-4 rounded-xl shadow hover:scale-105 transition flex items-center gap-4">
+        <img src="https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg" class="w-12 h-12"/>
+        <p>Manchester City vs Arsenal — 15 Sep 2025</p>
+      </div>
+      <div class="bg-gray-800 p-4 rounded-xl shadow hover:scale-105 transition flex items-center gap-4">
+        <img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg" class="w-12 h-12"/>
+        <p>Liverpool vs Chelsea — 16 Sep 2025</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Load News from RSS
+    async function loadNews() {
+      try {
+        const res = await fetch("https://api.rss2json.com/v1/api.json?rss_url=http://feeds.bbci.co.uk/sport/football/rss.xml");
+        const data = await res.json();
+        const container = document.getElementById("newsContainer");
+        container.innerHTML = "";
+        data.items.slice(0,6).forEach(item => {
+          const div = document.createElement("div");
+          div.className = "bg-gray-800 rounded-xl shadow hover:scale-105 transition overflow-hidden";
+          div.innerHTML = `
+            <img src="${item.enclosure?.link || 'https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=800&q=60'}" class="w-full h-40 object-cover"/>
+            <div class="p-4">
+              <a href="${item.link}" target="_blank" class="font-bold text-lg hover:text-blue-400">${item.title}</a>
+            </div>`;
+          container.appendChild(div);
+        });
+      } catch (e) {
+        document.getElementById("newsContainer").innerText = "⚠️ Failed to load news.";
+      }
+    }
+    loadNews();
+
+    // Live Scores (fake demo auto-refresh)
+    const demoScores = [
+      { match: "Real Madrid 2 - 1 Barcelona", status: "75'" },
+      { match: "Liverpool 0 - 0 Chelsea", status: "HT" },
+      { match: "Man City 3 - 2 Arsenal", status: "60'" },
+      { match: "PSG 1 - 0 Bayern", status: "45'" }
+    ];
+    function loadScores() {
+      const container = document.getElementById("scoresContainer");
+      container.innerHTML = "";
+      demoScores.forEach(score => {
+        const div = document.createElement("div");
+        div.className = "bg-gray-800 p-4 rounded-xl shadow hover:scale-105 transition";
+        div.innerHTML = `<p class="text-lg font-bold">${score.match}</p><p class="text-sm text-gray-400">Status: ${score.status}</p>`;
+        container.appendChild(div);
+      });
+    }
+    loadScores();
+    setInterval(loadScores, 30000); // refresh every 30s
+
+    // Search Filter
+    document.getElementById("searchBox").addEventListener("input", function() {
+      const query = this.value.toLowerCase();
+      document.querySelectorAll("#newsContainer .bg-gray-800, #fixturesContainer .bg-gray-800").forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(query) ? "block" : "none";
+      });
+    });
+  </script>
+</body>
+</html>
